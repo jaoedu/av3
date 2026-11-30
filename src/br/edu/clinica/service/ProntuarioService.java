@@ -1,25 +1,21 @@
 package br.edu.clinica.service;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import br.edu.clinica.model.Prontuario;
 
 public class ProntuarioService {
-    private String textoAtual = "";
-    private final Deque<String> historico = new ArrayDeque<>();
+    private final Prontuario prontuario = new Prontuario();
+    private final HistoricoProntuario historico = new HistoricoProntuario(prontuario);
 
     public void escrever(String texto){
-        // PADRÃO SUGERIDO: MEMENTO
-        // Ideia: salvar "Snapshots" (objetos imutáveis) antes de alterar o estado.
-        // TODO alunos: criar Originator (Prontuario), Snapshot e Caretaker (Historico).
-        historico.push(textoAtual);
-        textoAtual = texto;
-        System.out.println("[Service] Prontuário agora: " + textoAtual);
+        historico.escrever(texto);
+        System.out.println("[Service] Prontuário agora: " + prontuario.getTexto());
     }
 
     public void desfazer(){
-        if (!historico.isEmpty()) {
-            textoAtual = historico.pop();
-            System.out.println("[Service] (undo) Restaurado: " + textoAtual);
+        if (historico.desfazer()) {
+            System.out.println("[Service] (undo) Restaurado: " + prontuario.getTexto());
         }
     }
+
+    public String getTextoAtual() { return prontuario.getTexto(); }
 }
