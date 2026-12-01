@@ -8,11 +8,11 @@ prontuário no exemplo acadêmico MediClinic. O histórico é mantido em memóri
 | Aluno | Padrão individual | Situação |
 | --- | --- | --- |
 | João Mota | Memento | Implementado e testado |
-| Júlio César | A informar | Aguardando definição |
+| Júlio César | Template Method | Proposta implementada; revisão e integração pendentes |
 | João Paulo | A informar | Aguardando definição |
 | João Castelo | A informar | Aguardando definição |
 
-O número do grupo e a data de entrega ainda não foram informados. Os demais
+Grupo 10 — entrega em 02/12/2026. Os demais
 exemplos herdados são pontos de partida; sua presença não significa que os
 outros padrões da equipe estejam concluídos.
 
@@ -78,7 +78,31 @@ Sem refazer, persistência, limite de versões ou sincronização entre threads.
 O uso previsto é uma única sessão de console com dados fictícios. Não é um
 sistema de prontuário para produção; consulte [SECURITY.md](SECURITY.md).
 
-Para concluir a entrega coletiva, faltam os três padrões dos colegas, suas
+Para concluir a entrega coletiva, faltam a integração e revisão do Template Method e os dois outros padrões dos colegas, suas
 instruções e relatórios e a análise cruzada de cada integrante. O acesso ao
 repositório privado deve ser concedido aos colegas e ao professor quando necessário.
 Nenhum commit de autoria dos alunos foi fabricado.
+
+## Template Method — relatórios (Júlio César)
+
+O método final `RelatorioTemplate.gerar()` fixa a ordem cabeçalho, corpo e rodapé.
+As classes `RelatorioConsulta` e `RelatorioPrescricao` especializam somente o corpo,
+usando os modelos existentes. O `RelatorioService` integra os tipos de relatório
+ao `RelatorioController`, sem alterações no Memento. Dados da demonstração fictícios.
+
+No Windows, o script de testes acima executa as duas suítes. Em macOS/Linux,
+na raiz do repositório com JDK 21:
+
+```sh
+mkdir -p out
+find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out
+java -cp out br.edu.clinica.RelatorioTemplateTest
+java -cp out br.edu.clinica.ProntuarioMementoTest
+java -cp out br.edu.clinica.main.ClinicaMain
+```
+
+Resultado esperado: 4 testes Template Method aprovados e 10 testes Memento aprovados.
+Os 4 testes focados do Template Method foram executados em ambiente isolado;
+a compilação integral, o script PowerShell e a demonstração integrada precisam
+ser validados em um clone do repositório antes da entrega.
+Ver [rascunho do relatório individual](docs/relatorio-julio-template-method.md).

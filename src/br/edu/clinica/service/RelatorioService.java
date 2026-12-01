@@ -1,12 +1,25 @@
 package br.edu.clinica.service;
 
-public class RelatorioService {
+import br.edu.clinica.model.Consulta;
+import br.edu.clinica.model.Medico;
+import br.edu.clinica.model.Paciente;
+import br.edu.clinica.model.Prescricao;
+import java.time.LocalDateTime;
 
-    public void gerarRelatorioConsulta(){
-        // PADRÃO SUGERIDO: TEMPLATE METHOD
-        // Ideia: classe abstrata com o "esqueleto" gerar():
-        // cabecalho() -> corpo() -> rodape(), permitindo subclasses variarem o corpo.
-        // TODO alunos: criar RelatorioTemplate e subclasses (Consulta/Prescricao).
-        System.out.println("[Service] (Template) Gerando relatório de consulta...");
+public class RelatorioService {
+    // Mantém a demonstração original disponível, com dados fictícios.
+    public void gerarRelatorioConsulta() {
+        var consulta = new Consulta(new Paciente("Paciente Exemplo", "000"),
+                new Medico("Médico Exemplo", "CRM-000", "Clínico"),
+                LocalDateTime.of(2026, 12, 2, 10, 0));
+        System.out.println(gerarRelatorioConsulta(consulta));
+    }
+
+    public String gerarRelatorioConsulta(Consulta consulta) {
+        return new RelatorioConsulta(consulta).gerar();
+    }
+
+    public String gerarRelatorioPrescricao(Prescricao prescricao) {
+        return new RelatorioPrescricao(prescricao).gerar();
     }
 }

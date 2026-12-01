@@ -1,5 +1,6 @@
 package br.edu.clinica.controller;
 
+import br.edu.clinica.model.Prescricao;
 import br.edu.clinica.model.RegistroClinico;
 import br.edu.clinica.model.RegistroConsulta;
 import br.edu.clinica.model.RegistroPrescricao;
@@ -17,6 +18,8 @@ public class RelatorioController {
     public void gerarRelatorio(){
         view.titulo("Template Method — Relatórios");
         relatorioService.gerarRelatorioConsulta();
+        System.out.println(relatorioService.gerarRelatorioPrescricao(
+                new Prescricao("Exemplo acadêmico")));
         view.linha();
     }
 
