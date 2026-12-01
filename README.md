@@ -8,11 +8,11 @@ prontuário no exemplo acadêmico MediClinic. O histórico é mantido em memóri
 | Aluno | Padrão individual | Situação |
 | --- | --- | --- |
 | João Mota | Memento | Implementado e testado |
-| Júlio César | A informar | Aguardando definição |
+| Júlio César | Template Method | Implementado e validado; integração na main pendente de revisão do PR |
 | João Paulo | A informar | Aguardando definição |
 | João Castelo | A informar | Aguardando definição |
 
-O número do grupo e a data de entrega ainda não foram informados. Os demais
+Grupo 10 — entrega em 02/12/2026. Os demais
 exemplos herdados são pontos de partida; sua presença não significa que os
 outros padrões da equipe estejam concluídos.
 
@@ -50,7 +50,8 @@ powershell -NoProfile -File scripts/verificar.ps1 -Modo Test
 powershell -NoProfile -File scripts/verificar.ps1 -Modo Run
 ```
 
-Resultado esperado dos testes: `10 testes aprovados`. Na seção Memento da
+Resultado esperado dos testes: `10 testes aprovados` no Memento e
+`4 testes Template Method aprovados`. Na seção Memento da
 demonstração, após escrever Entrada 1 e Entrada 2, desfazer restaura Entrada 1.
 O script gera classes em `out/`, ignorado pelo Git. Ele não instala pacotes.
 
@@ -78,7 +79,36 @@ Sem refazer, persistência, limite de versões ou sincronização entre threads.
 O uso previsto é uma única sessão de console com dados fictícios. Não é um
 sistema de prontuário para produção; consulte [SECURITY.md](SECURITY.md).
 
-Para concluir a entrega coletiva, faltam os três padrões dos colegas, suas
+Para concluir a entrega coletiva, faltam a integração na main do Template Method e os dois outros padrões dos colegas, suas
 instruções e relatórios e a análise cruzada de cada integrante. O acesso ao
 repositório privado deve ser concedido aos colegas e ao professor quando necessário.
 Nenhum commit de autoria dos alunos foi fabricado.
+
+## Template Method — relatórios (Júlio César)
+
+O método final `RelatorioTemplate.gerar()` fixa a ordem cabeçalho, corpo e rodapé.
+As classes `RelatorioConsulta` e `RelatorioPrescricao` especializam somente o corpo,
+usando os modelos existentes. O `RelatorioService` integra os tipos de relatório
+ao `RelatorioController`, sem alterações no Memento. Dados da demonstração fictícios.
+
+No Windows, o script de testes acima executa as duas suítes. Em macOS/Linux,
+na raiz do repositório com JDK 21:
+
+```sh
+mkdir -p out
+find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out
+java -cp out br.edu.clinica.RelatorioTemplateTest
+java -cp out br.edu.clinica.ProntuarioMementoTest
+java -cp out br.edu.clinica.main.ClinicaMain
+```
+
+Resultado esperado: 4 testes Template Method aprovados e 10 testes Memento aprovados.
+Em 01/12/2026, no commit `57a833c`, a compilação integral, os 14 cenários das duas
+suítes e a demonstração integrada passaram em um clone com Microsoft OpenJDK
+21.0.8 no macOS, com `--release 17 -Xlint:all -Werror`. O código e os testes do
+Memento foram preservados. O script PowerShell/Windows foi inspecionado, mas
+não executado nesse ambiente; consulte os resultados e limites no relatório.
+Os 14 cenários e a demonstração foram executados novamente em 01/12/2026 antes
+da conclusão do relatório, com os mesmos resultados e os arquivos dos colegas preservados.
+Ver [relatório individual](docs/relatorio-julio-template-method.md) e
+[transcrição da validação](docs/evidencias-julio-template-method.log).

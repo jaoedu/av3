@@ -1,0 +1,341 @@
+AV3 — Validação final do Template Method de Júlio César
+Data/fuso: 2026-12-01T14:23:50-03:00
+Código Java da implementação: 57a833c272db7951fc0587b0dbf8695f2ae70561
+Main conferida via git fetch: 0f22045722945419cfcd55bb3f55e57a2b485794
+O commit final altera somente documentação/evidências do Template Method.
+Apresentação: espaços finais das linhas de console removidos; comparação de regressão feita com stdout original.
+
+$ java -version
+openjdk version "21.0.8" 2025-07-15 LTS
+OpenJDK Runtime Environment Microsoft-11933195 (build 21.0.8+9-LTS)
+OpenJDK 64-Bit Server VM Microsoft-11933195 (build 21.0.8+9-LTS, mixed mode, sharing)
+
+exit_code=0
+
+$ javac -version
+javac 21.0.8
+
+exit_code=0
+
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+exit_code=0
+
+$ uname -m
+arm64
+
+exit_code=0
+
+$ javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out/validacao-build-yhex3_hf src/br/edu/clinica/controller/AtendimentoController.java src/br/edu/clinica/controller/NotificacaoController.java src/br/edu/clinica/controller/PrescricaoController.java src/br/edu/clinica/controller/RelatorioController.java src/br/edu/clinica/main/ClinicaMain.java src/br/edu/clinica/model/Consulta.java src/br/edu/clinica/model/Medico.java src/br/edu/clinica/model/Paciente.java src/br/edu/clinica/model/Prescricao.java src/br/edu/clinica/model/Prontuario.java src/br/edu/clinica/model/RegistroClinico.java src/br/edu/clinica/model/RegistroConsulta.java src/br/edu/clinica/model/RegistroPrescricao.java src/br/edu/clinica/service/AtendimentoService.java src/br/edu/clinica/service/ComunicacaoService.java src/br/edu/clinica/service/EncaminhamentoService.java src/br/edu/clinica/service/EstadoConsultaService.java src/br/edu/clinica/service/EstrategiaAtendimentoService.java src/br/edu/clinica/service/FilaService.java src/br/edu/clinica/service/HistoricoProntuario.java src/br/edu/clinica/service/NotificacaoService.java src/br/edu/clinica/service/PrescricaoService.java src/br/edu/clinica/service/ProntuarioService.java src/br/edu/clinica/service/RelatorioConsulta.java src/br/edu/clinica/service/RelatorioPrescricao.java src/br/edu/clinica/service/RelatorioService.java src/br/edu/clinica/service/RelatorioTemplate.java src/br/edu/clinica/service/VisitaService.java src/br/edu/clinica/view/ConsoleView.java
+
+exit_code=0
+
+$ javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out/validacao-testes-fxk3e8kp src/br/edu/clinica/controller/AtendimentoController.java src/br/edu/clinica/controller/NotificacaoController.java src/br/edu/clinica/controller/PrescricaoController.java src/br/edu/clinica/controller/RelatorioController.java src/br/edu/clinica/main/ClinicaMain.java src/br/edu/clinica/model/Consulta.java src/br/edu/clinica/model/Medico.java src/br/edu/clinica/model/Paciente.java src/br/edu/clinica/model/Prescricao.java src/br/edu/clinica/model/Prontuario.java src/br/edu/clinica/model/RegistroClinico.java src/br/edu/clinica/model/RegistroConsulta.java src/br/edu/clinica/model/RegistroPrescricao.java src/br/edu/clinica/service/AtendimentoService.java src/br/edu/clinica/service/ComunicacaoService.java src/br/edu/clinica/service/EncaminhamentoService.java src/br/edu/clinica/service/EstadoConsultaService.java src/br/edu/clinica/service/EstrategiaAtendimentoService.java src/br/edu/clinica/service/FilaService.java src/br/edu/clinica/service/HistoricoProntuario.java src/br/edu/clinica/service/NotificacaoService.java src/br/edu/clinica/service/PrescricaoService.java src/br/edu/clinica/service/ProntuarioService.java src/br/edu/clinica/service/RelatorioConsulta.java src/br/edu/clinica/service/RelatorioPrescricao.java src/br/edu/clinica/service/RelatorioService.java src/br/edu/clinica/service/RelatorioTemplate.java src/br/edu/clinica/service/VisitaService.java src/br/edu/clinica/view/ConsoleView.java tests/br/edu/clinica/ProntuarioMementoTest.java tests/br/edu/clinica/RelatorioTemplateTest.java
+
+exit_code=0
+
+$ java -ea -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out/validacao-testes-fxk3e8kp br.edu.clinica.ProntuarioMementoTest
+[Service] Prontuário agora: Versao 1
+[Service] Prontuário agora: Versao 2
+[Service] (undo) Restaurado: Versao 1
+[Service] (undo) Restaurado:
+OK: desfazer restaura versoes e estado inicial
+[Service] Prontuário agora: Versao 1
+[Service] (undo) Restaurado:
+OK: texto nulo nao altera estado nem historico
+[Service] Prontuário agora: A
+[Service] Prontuário agora: B
+[Service] (undo) Restaurado: A
+[Service] Prontuário agora: C
+[Service] (undo) Restaurado: A
+[Service] (undo) Restaurado:
+OK: nova edicao apos desfazer segue o estado restaurado
+OK: snapshot permanece independente das edicoes
+OK: snapshot de outro prontuario e rejeitado
+OK: snapshot nulo preserva estado
+OK: historico vazio sinaliza ausencia de versao
+[Service] Prontuário agora: A
+[Service] Prontuário agora: B
+[Service] (undo) Restaurado:
+OK: servicos mantem historicos separados
+[Service] Prontuário agora: A
+[Service] Prontuário agora:
+[Service] (undo) Restaurado: A
+OK: texto vazio e uma edicao valida
+OK: historico exige prontuario
+10 testes aprovados
+
+exit_code=0
+
+$ java -ea -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out/validacao-testes-fxk3e8kp br.edu.clinica.RelatorioTemplateTest
+OK: relatório de consulta completo e ordenado
+OK: relatório de prescrição completo e ordenado
+OK: extensão do template preserva a estrutura
+OK: consulta e prescrição nulas são rejeitadas
+4 testes Template Method aprovados
+
+exit_code=0
+
+$ java -ea -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out/validacao-build-yhex3_hf br.edu.clinica.main.ClinicaMain
+=== MediClinic (pseudo-sistema) ===
+
+== Command — Registrar/Alterar/Cancelar ==
+[Service] Criando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:57.509175 [AGENDADA]
+[Service] Alterando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:57.509175 [AGENDADA]
+[Service] Cancelando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:57.509175 [AGENDADA]
+---------------------------------------
+
+== Chain of Responsibility — Encaminhamento ==
+[Service] Encaminhando paciente: Bruno (111.222.333-44)
+---------------------------------------
+
+== Interpreter — Prescrição ==
+[Service] Interpretando prescrição: Prescricao{1cp 8/8h por 5d}
+---------------------------------------
+
+== Iterator — Fila de Pacientes ==
+[Service] Na fila: Clara (222)
+[Service] Na fila: Diego (333)
+---------------------------------------
+
+== Mediator — Comunicação entre setores ==
+[Service] Recepcao -> Laboratorio: Paciente aguardando coleta.
+[Service] Laboratorio -> Farmacia: Exame liberado; preparar medicação.
+---------------------------------------
+
+== Memento — Histórico / Desfazer ==
+[Service] Prontuário agora: Entrada 1: sinais vitais estáveis
+[Service] Prontuário agora: Entrada 2: prescrição adicionada
+[Service] (undo) Restaurado: Entrada 1: sinais vitais estáveis
+---------------------------------------
+
+== Observer — Eventos e Assinantes ==
+[Service] Notificando: Consulta entrou em EM_ATENDIMENTO
+[Observer] Enfermagem avisada
+[Observer] Farmácia avisada
+---------------------------------------
+
+== State — Ciclo de Vida da Consulta ==
+[Service] Estado => EM_ATENDIMENTO
+[Service] Estado => CONCLUIDA
+[Service] Estado => CANCELADA
+---------------------------------------
+
+== Strategy — Modos de Atendimento ==
+[Service] Atendimento presencial: Igor
+[Service] Telemedicina: Igor
+[Service] Emergência: Igor
+---------------------------------------
+
+== Template Method — Relatórios ==
+=== MediClinic | Relatório ===
+Tipo: Consulta
+Paciente: Paciente Exemplo
+Médico: Médico Exemplo
+Data: 2026-12-02T10:00
+Estado: AGENDADA
+=== Fim do relatório ===
+=== MediClinic | Relatório ===
+Tipo: Prescrição
+Descrição: Exemplo acadêmico
+=== Fim do relatório ===
+---------------------------------------
+
+== Visitor — Operação sobre registros diversos ==
+[Service] Visitando consulta: c-001
+[Service] Visitando prescrição: p-010
+[Service] Visitando consulta: c-002
+---------------------------------------
+
+exit_code=0
+
+Referência main extraída por git archive origin/main src tests, sem checkout/merge ou alteração da main.
+
+$ javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out src/br/edu/clinica/controller/AtendimentoController.java src/br/edu/clinica/controller/NotificacaoController.java src/br/edu/clinica/controller/PrescricaoController.java src/br/edu/clinica/controller/RelatorioController.java src/br/edu/clinica/main/ClinicaMain.java src/br/edu/clinica/model/Consulta.java src/br/edu/clinica/model/Medico.java src/br/edu/clinica/model/Paciente.java src/br/edu/clinica/model/Prescricao.java src/br/edu/clinica/model/Prontuario.java src/br/edu/clinica/model/RegistroClinico.java src/br/edu/clinica/model/RegistroConsulta.java src/br/edu/clinica/model/RegistroPrescricao.java src/br/edu/clinica/service/AtendimentoService.java src/br/edu/clinica/service/ComunicacaoService.java src/br/edu/clinica/service/EncaminhamentoService.java src/br/edu/clinica/service/EstadoConsultaService.java src/br/edu/clinica/service/EstrategiaAtendimentoService.java src/br/edu/clinica/service/FilaService.java src/br/edu/clinica/service/HistoricoProntuario.java src/br/edu/clinica/service/NotificacaoService.java src/br/edu/clinica/service/PrescricaoService.java src/br/edu/clinica/service/ProntuarioService.java src/br/edu/clinica/service/RelatorioService.java src/br/edu/clinica/service/VisitaService.java src/br/edu/clinica/view/ConsoleView.java tests/br/edu/clinica/ProntuarioMementoTest.java
+
+exit_code=0
+
+$ java -ea -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out br.edu.clinica.ProntuarioMementoTest
+[Service] Prontuário agora: Versao 1
+[Service] Prontuário agora: Versao 2
+[Service] (undo) Restaurado: Versao 1
+[Service] (undo) Restaurado:
+OK: desfazer restaura versoes e estado inicial
+[Service] Prontuário agora: Versao 1
+[Service] (undo) Restaurado:
+OK: texto nulo nao altera estado nem historico
+[Service] Prontuário agora: A
+[Service] Prontuário agora: B
+[Service] (undo) Restaurado: A
+[Service] Prontuário agora: C
+[Service] (undo) Restaurado: A
+[Service] (undo) Restaurado:
+OK: nova edicao apos desfazer segue o estado restaurado
+OK: snapshot permanece independente das edicoes
+OK: snapshot de outro prontuario e rejeitado
+OK: snapshot nulo preserva estado
+OK: historico vazio sinaliza ausencia de versao
+[Service] Prontuário agora: A
+[Service] Prontuário agora: B
+[Service] (undo) Restaurado:
+OK: servicos mantem historicos separados
+[Service] Prontuário agora: A
+[Service] Prontuário agora:
+[Service] (undo) Restaurado: A
+OK: texto vazio e uma edicao valida
+OK: historico exige prontuario
+10 testes aprovados
+
+exit_code=0
+
+$ java -ea -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out br.edu.clinica.main.ClinicaMain
+=== MediClinic (pseudo-sistema) ===
+
+== Command — Registrar/Alterar/Cancelar ==
+[Service] Criando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:59.996097 [AGENDADA]
+[Service] Alterando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:59.996097 [AGENDADA]
+[Service] Cancelando consulta: Ana com Dr(a). Carlos - Clínico em 2026-12-02T14:23:59.996097 [AGENDADA]
+---------------------------------------
+
+== Chain of Responsibility — Encaminhamento ==
+[Service] Encaminhando paciente: Bruno (111.222.333-44)
+---------------------------------------
+
+== Interpreter — Prescrição ==
+[Service] Interpretando prescrição: Prescricao{1cp 8/8h por 5d}
+---------------------------------------
+
+== Iterator — Fila de Pacientes ==
+[Service] Na fila: Clara (222)
+[Service] Na fila: Diego (333)
+---------------------------------------
+
+== Mediator — Comunicação entre setores ==
+[Service] Recepcao -> Laboratorio: Paciente aguardando coleta.
+[Service] Laboratorio -> Farmacia: Exame liberado; preparar medicação.
+---------------------------------------
+
+== Memento — Histórico / Desfazer ==
+[Service] Prontuário agora: Entrada 1: sinais vitais estáveis
+[Service] Prontuário agora: Entrada 2: prescrição adicionada
+[Service] (undo) Restaurado: Entrada 1: sinais vitais estáveis
+---------------------------------------
+
+== Observer — Eventos e Assinantes ==
+[Service] Notificando: Consulta entrou em EM_ATENDIMENTO
+[Observer] Enfermagem avisada
+[Observer] Farmácia avisada
+---------------------------------------
+
+== State — Ciclo de Vida da Consulta ==
+[Service] Estado => EM_ATENDIMENTO
+[Service] Estado => CONCLUIDA
+[Service] Estado => CANCELADA
+---------------------------------------
+
+== Strategy — Modos de Atendimento ==
+[Service] Atendimento presencial: Igor
+[Service] Telemedicina: Igor
+[Service] Emergência: Igor
+---------------------------------------
+
+== Template Method — Relatórios ==
+[Service] (Template) Gerando relatório de consulta...
+---------------------------------------
+
+== Visitor — Operação sobre registros diversos ==
+[Service] Visitando consulta: c-001
+[Service] Visitando prescrição: p-010
+[Service] Visitando consulta: c-002
+---------------------------------------
+
+exit_code=0
+
+PASS: 4 cenários Template Method e 10 cenários Memento na branch, sem falhas.
+PASS: main também compilou e aprovou seus 10 cenários Memento.
+PASS: saída completa da suíte Memento idêntica entre main e branch.
+PASS: demonstração fora do bloco Template Method idêntica, normalizando apenas datas/horas de LocalDateTime.now().
+
+$ git rev-parse HEAD origin/main origin/av3-template-method-julio
+57a833c272db7951fc0587b0dbf8695f2ae70561
+0f22045722945419cfcd55bb3f55e57a2b485794
+57a833c272db7951fc0587b0dbf8695f2ae70561
+
+exit_code=0
+
+$ git rev-parse HEAD:src HEAD:tests HEAD:scripts
+0b0572bd61903d0545d092cb6ef5269c5c334ab8
+326d5615d17788a581e6406a6cb0fa6facf5d55e
+94fb8d5a4ad39d7fff5f051a5916eaa64f06d0f7
+
+exit_code=0
+
+$ git merge-base --is-ancestor origin/main HEAD
+
+exit_code=0
+
+$ git rev-list --left-right --count origin/main...HEAD
+0	1
+
+exit_code=0
+
+$ git ls-files -u
+
+exit_code=0
+
+$ rg -n '^(<<<<<<< |=======|>>>>>>> )' src tests scripts docs README.md
+
+exit_code=1
+
+$ git diff --exit-code HEAD -- src tests scripts
+
+exit_code=0
+
+$ git diff --name-only origin/main
+README.md
+docs/relatorio-julio-template-method.md
+scripts/verificar.ps1
+src/br/edu/clinica/controller/RelatorioController.java
+src/br/edu/clinica/service/RelatorioConsulta.java
+src/br/edu/clinica/service/RelatorioPrescricao.java
+src/br/edu/clinica/service/RelatorioService.java
+src/br/edu/clinica/service/RelatorioTemplate.java
+tests/br/edu/clinica/RelatorioTemplateTest.java
+
+exit_code=0
+
+$ git diff --exit-code origin/main -- .gitignore .idea/.gitignore .idea/misc.xml .idea/modules.xml .idea/vcs.xml AGENTS.md SECURITY.md docs/relatorio-joao-mota.md docs/validacao.md projeto-padroes-comportamentais.iml src/br/edu/clinica/controller/AtendimentoController.java src/br/edu/clinica/controller/NotificacaoController.java src/br/edu/clinica/controller/PrescricaoController.java src/br/edu/clinica/main/ClinicaMain.java src/br/edu/clinica/model/Consulta.java src/br/edu/clinica/model/Medico.java src/br/edu/clinica/model/Paciente.java src/br/edu/clinica/model/Prescricao.java src/br/edu/clinica/model/Prontuario.java src/br/edu/clinica/model/RegistroClinico.java src/br/edu/clinica/model/RegistroConsulta.java src/br/edu/clinica/model/RegistroPrescricao.java src/br/edu/clinica/service/AtendimentoService.java src/br/edu/clinica/service/ComunicacaoService.java src/br/edu/clinica/service/EncaminhamentoService.java src/br/edu/clinica/service/EstadoConsultaService.java src/br/edu/clinica/service/EstrategiaAtendimentoService.java src/br/edu/clinica/service/FilaService.java src/br/edu/clinica/service/HistoricoProntuario.java src/br/edu/clinica/service/NotificacaoService.java src/br/edu/clinica/service/PrescricaoService.java src/br/edu/clinica/service/ProntuarioService.java src/br/edu/clinica/service/VisitaService.java src/br/edu/clinica/view/ConsoleView.java tests/br/edu/clinica/ProntuarioMementoTest.java
+
+exit_code=0
+
+PASS: todos os arquivos versionados da main fora dos pontos próprios de integração do Template Method estão preservados byte a byte.
+
+$ git diff --check
+exit_code=0
+
+$ git diff --check origin/main
+exit_code=0
+
+Checagens finais da documentação/evidências preparadas para o commit:
+
+$ git diff --cached --check
+exit_code=0
+
+$ git diff --cached --check origin/main
+exit_code=0
+
+$ git diff --cached --name-status origin/main
+M	README.md
+A	docs/evidencias-julio-template-method.log
+A	docs/relatorio-julio-template-method.md
+M	scripts/verificar.ps1
+M	src/br/edu/clinica/controller/RelatorioController.java
+A	src/br/edu/clinica/service/RelatorioConsulta.java
+A	src/br/edu/clinica/service/RelatorioPrescricao.java
+M	src/br/edu/clinica/service/RelatorioService.java
+A	src/br/edu/clinica/service/RelatorioTemplate.java
+A	tests/br/edu/clinica/RelatorioTemplateTest.java
+exit_code=0
