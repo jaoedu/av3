@@ -12,7 +12,7 @@ mantidos em memória.
 | ------------ | ----------------------- | ------------------------- |
 | João Mota    | Memento                 | Implementado e testado    |
 | Júlio César  | Template Method         | Implementado e testado    |
-| João Paulo   | A informar              | Aguardando definição      |
+| João Paulo   |  Interpreter              | Implementado e testando      |
 | João Castelo | Chain of Responsibility | Implementado e testado    |
 
 Grupo 10 — entrega em 02/12/2026. Os demais
