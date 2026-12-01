@@ -5,12 +5,12 @@ prontuário no exemplo acadêmico MediClinic. O histórico é mantido em memóri
 
 ## Equipe
 
-| Aluno | Padrão individual | Situação |
-| --- | --- | --- |
-| João Mota | Memento | Implementado e testado |
-| Júlio César | Template Method | Implementado e validado; integração na main pendente de revisão do PR |
-| João Paulo | A informar | Aguardando definição |
-| João Castelo | A informar | Aguardando definição |
+| Aluno        | Padrão individual       | Situação                                                                      |
+| ------------ | ----------------------- | ----------------------------------------------------------------------------- |
+| João Mota    | Memento                 | Implementado e testado                                                        |
+| Júlio César  | Template Method         | Implementado e validado; integração na main pendente de revisão do PR         |
+| João Paulo   | A informar              | Aguardando definição                                                          |
+| João Castelo | Chain of Responsibility | Implementado; validação pendente                                              |
 
 Grupo 10 — entrega em 02/12/2026. Os demais
 exemplos herdados são pontos de partida; sua presença não significa que os
@@ -50,24 +50,44 @@ powershell -NoProfile -File scripts/verificar.ps1 -Modo Test
 powershell -NoProfile -File scripts/verificar.ps1 -Modo Run
 ```
 
-Resultado esperado dos testes: `10 testes aprovados` no Memento e
-`4 testes Template Method aprovados`. Na seção Memento da
-demonstração, após escrever Entrada 1 e Entrada 2, desfazer restaura Entrada 1.
-O script gera classes em `out/`, ignorado pelo Git. Ele não instala pacotes.
+Resultado esperado: `10 testes aprovados` no Memento, `4 testes Template
+Method aprovados` e `6 testes de Chain of Responsibility aprovados`. Na seção
+Memento da demonstração, após escrever Entrada 1 e Entrada 2, desfazer
+restaura Entrada 1. O script gera classes em `out/`, ignorado pelo Git. Ele
+não instala pacotes.
 
 ## Estrutura do Memento
 
-| Papel | Arquivo | Responsabilidade |
-| --- | --- | --- |
-| Originator | `src/br/edu/clinica/model/Prontuario.java` | Mantém texto e cria/restaura snapshots |
-| Memento | `Prontuario.Snapshot`, no mesmo arquivo | Estado imutável com conteúdo privado |
-| Caretaker | `src/br/edu/clinica/service/HistoricoProntuario.java` | Guarda snapshots em uma pilha sem ler o conteúdo |
-| Integração | `src/br/edu/clinica/service/ProntuarioService.java` | Preserva escrever/desfazer e saída do console |
-| Demonstração | `src/br/edu/clinica/controller/AtendimentoController.java` | Executa cenário no fluxo existente |
+| Papel        | Arquivo                                                    | Responsabilidade                                 |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------ |
+| Originator   | `src/br/edu/clinica/model/Prontuario.java`                 | Mantém texto e cria/restaura snapshots           |
+| Memento      | `Prontuario.Snapshot`, no mesmo arquivo                    | Estado imutável com conteúdo privado             |
+| Caretaker    | `src/br/edu/clinica/service/HistoricoProntuario.java`      | Guarda snapshots em uma pilha sem ler o conteúdo |
+| Integração   | `src/br/edu/clinica/service/ProntuarioService.java`        | Preserva escrever/desfazer e saída do console    |
+| Demonstração | `src/br/edu/clinica/controller/AtendimentoController.java` | Executa cenário no fluxo existente               |
 
 Cada edição salva o estado anterior. Desfazer restaura a última versão salva,
 inclusive o texto inicial vazio. Texto nulo é rejeitado antes de modificar o
 histórico; snapshots de outro prontuário também são rejeitados.
+
+## Estrutura do Chain of Responsibility
+
+João Castelo implementou o encaminhamento em cadeia para demonstrar a passagem
+de uma solicitação fictícia entre triagem, clínico geral e especialista. O tipo
+de encaminhamento fica separado do modelo `Paciente`; nenhum critério clínico é
+inferido pelo programa.
+
+| Papel               | Arquivo ou classe                                              | Responsabilidade                                                           |
+| ------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Solicitação         | `SolicitacaoEncaminhamento` e `TipoEncaminhamento`             | Mantêm paciente e tipo didático, rejeitando valores nulos                  |
+| Handler base        | `EncaminhamentoHandler`                                        | Atende ou repassa a solicitação ao próximo handler                         |
+| Handlers concretos  | `TriagemHandler`, `ClinicoGeralHandler`, `EspecialistaHandler` | Atendem os tipos correspondentes                                           |
+| Cadeia e integração | `EncaminhamentoService`, `AtendimentoController`               | Montam a sequência e demonstram cada destino e ausência de correspondência |
+
+Para verificar esta parte, execute o comando de testes acima. O teste dedicado
+confirma atendimento por cada handler, passagem ao próximo, ausência de handler
+e rejeição de paciente ou tipo nulos. A demonstração integrada também exercita
+os quatro cenários.
 
 Leia o [relatório individual](docs/relatorio-joao-mota.md) e as
 [evidências de validação](docs/validacao.md). A análise de um segundo padrão

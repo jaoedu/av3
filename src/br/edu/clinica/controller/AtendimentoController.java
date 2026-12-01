@@ -31,7 +31,10 @@ public class AtendimentoController {
     public void encaminharPaciente(){
         view.titulo("Chain of Responsibility — Encaminhamento");
         var p = new Paciente("Bruno", "111.222.333-44");
-        encaminhamentoService.encaminhar(p);
+        encaminhamentoService.encaminhar(p, TipoEncaminhamento.TRIAGEM);
+        encaminhamentoService.encaminhar(p, TipoEncaminhamento.CLINICO_GERAL);
+        encaminhamentoService.encaminhar(p, TipoEncaminhamento.ESPECIALISTA);
+        encaminhamentoService.encaminhar(p, TipoEncaminhamento.NAO_CLASSIFICADO);
         view.linha();
     }
 

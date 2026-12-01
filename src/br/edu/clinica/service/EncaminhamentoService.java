@@ -1,13 +1,23 @@
 package br.edu.clinica.service;
 
 import br.edu.clinica.model.Paciente;
+import br.edu.clinica.model.SolicitacaoEncaminhamento;
+import br.edu.clinica.model.TipoEncaminhamento;
 
 public class EncaminhamentoService {
-    public void encaminhar(Paciente p){
-        // PADRÃO SUGERIDO: CHAIN OF RESPONSIBILITY
-        // Ideia: TriagemHandler -> ClinicoGeralHandler -> EspecialistaHandler...
-        // Cada "Handler" decide se trata ou passa adiante.
-        // TODO alunos: criar abstração Handler e cadeia configurável.
-        System.out.println("[Service] Encaminhando paciente: " + p);
+    private final EncaminhamentoHandler cadeia;
+
+    public EncaminhamentoService() {
+        var triagem = new TriagemHandler();
+        var clinicoGeral = new ClinicoGeralHandler();
+        var especialista = new EspecialistaHandler();
+
+        triagem.definirProximo(clinicoGeral);
+        clinicoGeral.definirProximo(especialista);
+        this.cadeia = triagem;
+    }
+
+    public void encaminhar(Paciente paciente, TipoEncaminhamento tipo) {
+        cadeia.encaminhar(new SolicitacaoEncaminhamento(paciente, tipo));
     }
 }
