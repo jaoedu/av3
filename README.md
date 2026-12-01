@@ -1,16 +1,19 @@
 # AV3 Padrões Comportamentais no MediClinic
 
-Implementação do padrão Memento para salvar e restaurar versões do texto de um
-prontuário no exemplo acadêmico MediClinic. O histórico é mantido em memória.
+Implementação dos padrões Memento, Template Method e Chain of Responsibility
+no exemplo acadêmico MediClinic. O Memento salva e restaura versões do texto de
+um prontuário, o Template Method padroniza a geração de relatórios e o Chain
+of Responsibility encaminha solicitações fictícias entre setores; todos são
+mantidos em memória.
 
 ## Equipe
 
-| Aluno        | Padrão individual       | Situação                                                                      |
-| ------------ | ----------------------- | ----------------------------------------------------------------------------- |
-| João Mota    | Memento                 | Implementado e testado                                                        |
-| Júlio César  | Template Method         | Implementado e validado; integração na main pendente de revisão do PR         |
-| João Paulo   | A informar              | Aguardando definição                                                          |
-| João Castelo | Chain of Responsibility | Implementado; validação pendente                                              |
+| Aluno        | Padrão individual       | Situação                  |
+| ------------ | ----------------------- | ------------------------- |
+| João Mota    | Memento                 | Implementado e testado    |
+| Júlio César  | Template Method         | Implementado e testado    |
+| João Paulo   | A informar              | Aguardando definição      |
+| João Castelo | Chain of Responsibility | Implementado e testado    |
 
 Grupo 10 — entrega em 02/12/2026. Os demais
 exemplos herdados são pontos de partida; sua presença não significa que os
@@ -89,9 +92,12 @@ confirma atendimento por cada handler, passagem ao próximo, ausência de handle
 e rejeição de paciente ou tipo nulos. A demonstração integrada também exercita
 os quatro cenários.
 
-Leia o [relatório individual](docs/relatorio-joao-mota.md) e as
-[evidências de validação](docs/validacao.md). A análise de um segundo padrão
-depende da implementação real de um colega e ainda está pendente.
+Leia os relatórios individuais: [João Mota — Memento](docs/relatorio-joao-mota.md),
+[Júlio César — Template Method](docs/relatorio-julio-template-method.md) e
+[João Castelo — Chain of Responsibility](docs/relatorio-joao-castelo.md),
+além das [evidências de validação](docs/validacao.md). Ainda estão pendentes:
+o padrão de João Paulo e seu relatório, e a análise do Chain of
+Responsibility na seção correspondente do relatório do João Mota.
 
 ## Limitações e entrega
 
@@ -99,8 +105,9 @@ Sem refazer, persistência, limite de versões ou sincronização entre threads.
 O uso previsto é uma única sessão de console com dados fictícios. Não é um
 sistema de prontuário para produção; consulte [SECURITY.md](SECURITY.md).
 
-Para concluir a entrega coletiva, faltam a integração na main do Template Method e os dois outros padrões dos colegas, suas
-instruções e relatórios e a análise cruzada de cada integrante. O acesso ao
+Para concluir a entrega coletiva, faltam o padrão de João Paulo, o relatório
+desse integrante e a análise do Chain of Responsibility na seção
+correspondente do relatório do João Mota. O acesso ao
 repositório privado deve ser concedido aos colegas e ao professor quando necessário.
 Nenhum commit de autoria dos alunos foi fabricado.
 
@@ -119,6 +126,7 @@ mkdir -p out
 find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out
 java -cp out br.edu.clinica.RelatorioTemplateTest
 java -cp out br.edu.clinica.ProntuarioMementoTest
+java -cp out br.edu.clinica.EncaminhamentoChainTest
 java -cp out br.edu.clinica.main.ClinicaMain
 ```
 

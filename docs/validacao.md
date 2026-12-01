@@ -1,4 +1,6 @@
-# Validação do Memento
+# Evidências de validação
+
+## Memento
 
 Execução local em 30 de novembro de 2026, Windows e Temurin JDK 21.0.13.1+2
 portátil, sem dependências de teste. Compilação com `--release 17`, UTF-8,
@@ -47,3 +49,39 @@ Para reverter a funcionalidade, restaurar `ProntuarioService.java` e o comentár
 do controlador a partir do commit-base e remover as duas classes novas. Antes
 disso, preservar alterações posteriores dos colegas. Nenhuma alteração de
 banco ou dado persistente precisa ser revertida.
+
+## Chain of Responsibility
+
+Revisão e validação em 1º de dezembro de 2026, Linux e OpenJDK 21.0.13.1 do
+sistema, sem dependências de teste. O PowerShell não está instalado nesta
+máquina; os comandos abaixo replicam exatamente os modos de
+`scripts/verificar.ps1`: compilação com `javac --release 17 -encoding UTF-8
+-Xlint:all -Werror` sobre `src` e `tests`, seguida das classes principais de
+teste e da demonstração.
+
+```bash
+javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out $(find src tests -name '*.java' | sort)
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out br.edu.clinica.ProntuarioMementoTest
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out br.edu.clinica.EncaminhamentoChainTest
+java -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp out br.edu.clinica.main.ClinicaMain
+git diff --check
+```
+
+Resultados reais: compilação concluída sem warnings; `10 testes aprovados` no
+Memento e `6 testes de Chain of Responsibility aprovados`. Na demonstração, a
+seção Chain of Responsibility imprimiu `Triagem atendeu: Bruno`,
+`Clinico geral atendeu: Bruno`, `Especialista atendeu: Bruno` e
+`Nenhum handler atendeu o tipo NAO_CLASSIFICADO`, confirmando atendimento por
+tipo, passagem pela cadeia e fallback sem correspondente. `git diff --check`
+não apontou erros de whitespace.
+
+Revisão manual do commit `a727a96`: `EncaminhamentoHandler` usa o template
+method (verifica `podeAtender`, atende ou delega ao próximo, com mensagem
+quando a cadeia termina), `definirProximo` e `encaminhar` são finais e
+rejeitam nulos, e `SolicitacaoEncaminhamento` é um record imutável que valida
+paciente e tipo. Os três handlers concretos comparam o enum por identidade, o
+`EncaminhamentoService` monta a sequência triagem → clínico geral →
+especialista e `AtendimentoController.encaminharPaciente` exercita os quatro
+tipos. Nenhum critério clínico é inferido e nenhum dado real é usado. Não há
+scanner de segurança automatizado; não foi feita validação clínica nem de
+produção.
