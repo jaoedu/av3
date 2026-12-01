@@ -1,16 +1,19 @@
 # AV3 Padrões Comportamentais no MediClinic
 
-Implementação do padrão Memento para salvar e restaurar versões do texto de um
-prontuário no exemplo acadêmico MediClinic. O histórico é mantido em memória.
+Implementação dos padrões Memento, Template Method e Chain of Responsibility
+no exemplo acadêmico MediClinic. O Memento salva e restaura versões do texto de
+um prontuário, o Template Method padroniza a geração de relatórios e o Chain
+of Responsibility encaminha solicitações fictícias entre setores; todos são
+mantidos em memória.
 
 ## Equipe
 
-| Aluno | Padrão individual | Situação |
-| --- | --- | --- |
-| João Mota | Memento | Implementado e testado |
-| Júlio César | Template Method | Implementado e validado; integração na main pendente de revisão do PR |
-| João Paulo | A informar | Aguardando definição |
-| João Castelo | A informar | Aguardando definição |
+| Aluno        | Padrão individual       | Situação                  |
+| ------------ | ----------------------- | ------------------------- |
+| João Mota    | Memento                 | Implementado e testado    |
+| Júlio César  | Template Method         | Implementado e testado    |
+| João Paulo   | A informar              | Aguardando definição      |
+| João Castelo | Chain of Responsibility | Implementado e testado    |
 
 Grupo 10 — entrega em 02/12/2026. Os demais
 exemplos herdados são pontos de partida; sua presença não significa que os
@@ -50,28 +53,51 @@ powershell -NoProfile -File scripts/verificar.ps1 -Modo Test
 powershell -NoProfile -File scripts/verificar.ps1 -Modo Run
 ```
 
-Resultado esperado dos testes: `10 testes aprovados` no Memento e
-`4 testes Template Method aprovados`. Na seção Memento da
-demonstração, após escrever Entrada 1 e Entrada 2, desfazer restaura Entrada 1.
-O script gera classes em `out/`, ignorado pelo Git. Ele não instala pacotes.
+Resultado esperado: `10 testes aprovados` no Memento, `4 testes Template
+Method aprovados` e `6 testes de Chain of Responsibility aprovados`. Na seção
+Memento da demonstração, após escrever Entrada 1 e Entrada 2, desfazer
+restaura Entrada 1. O script gera classes em `out/`, ignorado pelo Git. Ele
+não instala pacotes.
 
 ## Estrutura do Memento
 
-| Papel | Arquivo | Responsabilidade |
-| --- | --- | --- |
-| Originator | `src/br/edu/clinica/model/Prontuario.java` | Mantém texto e cria/restaura snapshots |
-| Memento | `Prontuario.Snapshot`, no mesmo arquivo | Estado imutável com conteúdo privado |
-| Caretaker | `src/br/edu/clinica/service/HistoricoProntuario.java` | Guarda snapshots em uma pilha sem ler o conteúdo |
-| Integração | `src/br/edu/clinica/service/ProntuarioService.java` | Preserva escrever/desfazer e saída do console |
-| Demonstração | `src/br/edu/clinica/controller/AtendimentoController.java` | Executa cenário no fluxo existente |
+| Papel        | Arquivo                                                    | Responsabilidade                                 |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------ |
+| Originator   | `src/br/edu/clinica/model/Prontuario.java`                 | Mantém texto e cria/restaura snapshots           |
+| Memento      | `Prontuario.Snapshot`, no mesmo arquivo                    | Estado imutável com conteúdo privado             |
+| Caretaker    | `src/br/edu/clinica/service/HistoricoProntuario.java`      | Guarda snapshots em uma pilha sem ler o conteúdo |
+| Integração   | `src/br/edu/clinica/service/ProntuarioService.java`        | Preserva escrever/desfazer e saída do console    |
+| Demonstração | `src/br/edu/clinica/controller/AtendimentoController.java` | Executa cenário no fluxo existente               |
 
 Cada edição salva o estado anterior. Desfazer restaura a última versão salva,
 inclusive o texto inicial vazio. Texto nulo é rejeitado antes de modificar o
 histórico; snapshots de outro prontuário também são rejeitados.
 
-Leia o [relatório individual](docs/relatorio-joao-mota.md) e as
-[evidências de validação](docs/validacao.md). A análise de um segundo padrão
-depende da implementação real de um colega e ainda está pendente.
+## Estrutura do Chain of Responsibility
+
+João Castelo implementou o encaminhamento em cadeia para demonstrar a passagem
+de uma solicitação fictícia entre triagem, clínico geral e especialista. O tipo
+de encaminhamento fica separado do modelo `Paciente`; nenhum critério clínico é
+inferido pelo programa.
+
+| Papel               | Arquivo ou classe                                              | Responsabilidade                                                           |
+| ------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Solicitação         | `SolicitacaoEncaminhamento` e `TipoEncaminhamento`             | Mantêm paciente e tipo didático, rejeitando valores nulos                  |
+| Handler base        | `EncaminhamentoHandler`                                        | Atende ou repassa a solicitação ao próximo handler                         |
+| Handlers concretos  | `TriagemHandler`, `ClinicoGeralHandler`, `EspecialistaHandler` | Atendem os tipos correspondentes                                           |
+| Cadeia e integração | `EncaminhamentoService`, `AtendimentoController`               | Montam a sequência e demonstram cada destino e ausência de correspondência |
+
+Para verificar esta parte, execute o comando de testes acima. O teste dedicado
+confirma atendimento por cada handler, passagem ao próximo, ausência de handler
+e rejeição de paciente ou tipo nulos. A demonstração integrada também exercita
+os quatro cenários.
+
+Leia os relatórios individuais: [João Mota — Memento](docs/relatorio-joao-mota.md),
+[Júlio César — Template Method](docs/relatorio-julio-template-method.md) e
+[João Castelo — Chain of Responsibility](docs/relatorio-joao-castelo.md),
+além das [evidências de validação](docs/validacao.md). Ainda estão pendentes:
+o padrão de João Paulo e seu relatório, e a análise do Chain of
+Responsibility na seção correspondente do relatório do João Mota.
 
 ## Limitações e entrega
 
@@ -79,8 +105,9 @@ Sem refazer, persistência, limite de versões ou sincronização entre threads.
 O uso previsto é uma única sessão de console com dados fictícios. Não é um
 sistema de prontuário para produção; consulte [SECURITY.md](SECURITY.md).
 
-Para concluir a entrega coletiva, faltam a integração na main do Template Method e os dois outros padrões dos colegas, suas
-instruções e relatórios e a análise cruzada de cada integrante. O acesso ao
+Para concluir a entrega coletiva, faltam o padrão de João Paulo, o relatório
+desse integrante e a análise do Chain of Responsibility na seção
+correspondente do relatório do João Mota. O acesso ao
 repositório privado deve ser concedido aos colegas e ao professor quando necessário.
 Nenhum commit de autoria dos alunos foi fabricado.
 
@@ -99,6 +126,7 @@ mkdir -p out
 find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out
 java -cp out br.edu.clinica.RelatorioTemplateTest
 java -cp out br.edu.clinica.ProntuarioMementoTest
+java -cp out br.edu.clinica.EncaminhamentoChainTest
 java -cp out br.edu.clinica.main.ClinicaMain
 ```
 

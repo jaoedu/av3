@@ -14,6 +14,8 @@ if ($Modo -eq 'Test') {
     if ($LASTEXITCODE -ne 0) { throw 'Testes Memento falharam' }
     & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.RelatorioTemplateTest
     if ($LASTEXITCODE -ne 0) { throw 'Testes Template Method falharam' }
+    & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.EncaminhamentoChainTest
+    if ($LASTEXITCODE -ne 0) { throw 'Testes de Chain of Responsibility falharam' }
 } elseif ($Modo -eq 'Run') {
     & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.main.ClinicaMain
     if ($LASTEXITCODE -ne 0) { throw 'Execucao falhou' }
