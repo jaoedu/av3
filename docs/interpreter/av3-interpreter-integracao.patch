@@ -1,0 +1,185 @@
+diff --git a/docs/validacao.md b/docs/validacao.md
+index 252650a..d03da72 100644
+--- a/docs/validacao.md
++++ b/docs/validacao.md
+@@ -85,3 +85,32 @@ especialista e `AtendimentoController.encaminharPaciente` exercita os quatro
+ tipos. Nenhum critério clínico é inferido e nenhum dado real é usado. Não há
+ scanner de segurança automatizado; não foi feita validação clínica nem de
+ produção.
++
++## Interpreter — composição e integração
++
++`PrescricaoService` lê `Prescricao.getTextoPadronizado()` e delega a análise a
++`ExpressaoPrescricao`. A expressão verifica a estrutura `1cp 8/8h por 5d`,
++incluindo a palavra `por`, e passa os três trechos às expressões do Kevin. O
++resultado é um `PrescricaoInterpretada` com quantidade em comprimidos,
++intervalo em horas e duração em dias. `PrescricaoController` exibe o resultado
++na demonstração do MediClinic.
++
++A integração espera `ExpressaoQuantidade`, `ExpressaoIntervalo` e
++`ExpressaoDuracao` no pacote `br.edu.clinica.service`, com construtor sem
++argumentos e método `int interpretar(String trecho)`. O método deve lançar
++`IllegalArgumentException` quando o trecho for inválido. Os três arquivos
++precisam estar no projeto antes da compilação.
++
++O teste de integração falhou primeiro na compilação porque o serviço ainda
++retornava `void` e `PrescricaoInterpretada` ainda não existia. Depois da
++implementação, os modos `Build`, `Test` e `Run` de `scripts/verificar.ps1`
++passaram em Windows com JDK 21.0.9 e alvo Java 17. A execução ocorreu em uma
++cópia de validação com substitutos que devolvem valores fixos para os exemplos
++de teste e rejeitam os demais trechos. As implementações do Kevin ainda
++precisam passar pela mesma suíte.
++
++Os 11 cenários verificam a leitura de dois exemplos válidos, espaços e
++tabulação, estrutura incorreta, rejeição pelos três tipos de expressão e
++entradas nulas ou vazias. Também passaram os 20 testes existentes. A seção
++Interpreter no modo `Run` exibiu `Comprimidos = 1, intervalo (horas) = 8,
++duração (dias) = 5` para a prescrição fictícia.
+diff --git a/scripts/verificar.ps1 b/scripts/verificar.ps1
+index 84344c1..44efac7 100644
+--- a/scripts/verificar.ps1
++++ b/scripts/verificar.ps1
+@@ -16,6 +16,8 @@ if ($Modo -eq 'Test') {
+     if ($LASTEXITCODE -ne 0) { throw 'Testes Template Method falharam' }
+     & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.EncaminhamentoChainTest
+     if ($LASTEXITCODE -ne 0) { throw 'Testes de Chain of Responsibility falharam' }
++    & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.PrescricaoInterpreterTest
++    if ($LASTEXITCODE -ne 0) { throw 'Testes de integracao do Interpreter falharam' }
+ } elseif ($Modo -eq 'Run') {
+     & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' -cp $saida br.edu.clinica.main.ClinicaMain
+     if ($LASTEXITCODE -ne 0) { throw 'Execucao falhou' }
+diff --git a/src/br/edu/clinica/controller/PrescricaoController.java b/src/br/edu/clinica/controller/PrescricaoController.java
+index 47bf7f8..8782e5c 100644
+--- a/src/br/edu/clinica/controller/PrescricaoController.java
++++ b/src/br/edu/clinica/controller/PrescricaoController.java
+@@ -8,10 +8,12 @@ public class PrescricaoController {
+     private final ConsoleView view = new ConsoleView();
+     private final PrescricaoService prescricaoService = new PrescricaoService();
+ 
+-    public void interpretarPrescricao(){
++    public void interpretarPrescricao() {
+         view.titulo("Interpreter — Prescrição");
+-        var p = new Prescricao("1cp 8/8h por 5d");
+-        prescricaoService.interpretar(p);
++        var prescricao = new Prescricao("1cp 8/8h por 5d");
++        var resultado = prescricaoService.interpretar(prescricao);
++        view.info("Comprimidos = %d, intervalo (horas) = %d, duração (dias) = %d".formatted(
++                resultado.quantidadeComprimidos(), resultado.intervaloHoras(), resultado.duracaoDias()));
+         view.linha();
+     }
+ }
+diff --git a/src/br/edu/clinica/model/PrescricaoInterpretada.java b/src/br/edu/clinica/model/PrescricaoInterpretada.java
+new file mode 100644
+index 0000000..312a484
+--- /dev/null
++++ b/src/br/edu/clinica/model/PrescricaoInterpretada.java
+@@ -0,0 +1,4 @@
++package br.edu.clinica.model;
++
++public record PrescricaoInterpretada(int quantidadeComprimidos, int intervaloHoras, int duracaoDias) {
++}
+diff --git a/src/br/edu/clinica/service/ExpressaoPrescricao.java b/src/br/edu/clinica/service/ExpressaoPrescricao.java
+new file mode 100644
+index 0000000..da40a6a
+--- /dev/null
++++ b/src/br/edu/clinica/service/ExpressaoPrescricao.java
+@@ -0,0 +1,25 @@
++package br.edu.clinica.service;
++
++import br.edu.clinica.model.PrescricaoInterpretada;
++
++final class ExpressaoPrescricao {
++    private final ExpressaoQuantidade quantidade = new ExpressaoQuantidade();
++    private final ExpressaoIntervalo intervalo = new ExpressaoIntervalo();
++    private final ExpressaoDuracao duracao = new ExpressaoDuracao();
++
++    PrescricaoInterpretada interpretar(String texto) {
++        if (texto == null || texto.isBlank()) {
++            throw new IllegalArgumentException("Informe o texto da prescrição");
++        }
++
++        String[] trechos = texto.strip().split("\\s+");
++        if (trechos.length != 4 || !"por".equals(trechos[2])) {
++            throw new IllegalArgumentException("Use o formato 1cp 8/8h por 5d");
++        }
++
++        return new PrescricaoInterpretada(
++                quantidade.interpretar(trechos[0]),
++                intervalo.interpretar(trechos[1]),
++                duracao.interpretar(trechos[3]));
++    }
++}
+diff --git a/src/br/edu/clinica/service/PrescricaoService.java b/src/br/edu/clinica/service/PrescricaoService.java
+index d408139..2b8afa9 100644
+--- a/src/br/edu/clinica/service/PrescricaoService.java
++++ b/src/br/edu/clinica/service/PrescricaoService.java
+@@ -1,13 +1,15 @@
+ package br.edu.clinica.service;
+ 
+ import br.edu.clinica.model.Prescricao;
++import br.edu.clinica.model.PrescricaoInterpretada;
+ 
+ public class PrescricaoService {
+-    public void interpretar(Prescricao prescricao){
+-        // PADRÃO SUGERIDO: INTERPRETER
+-        // Ideia: Expressões (term, interval, duration) que interpretam strings:
+-        // "1cp 8/8h por 5d" => comprimidos=1, intervalo=8h, dias=5
+-        // TODO alunos: criar gramática simples e Expressões que atualizam um Contexto.
+-        System.out.println("[Service] Interpretando prescrição: " + prescricao.getTexto());
++    private final ExpressaoPrescricao expressao = new ExpressaoPrescricao();
++
++    public PrescricaoInterpretada interpretar(Prescricao prescricao) {
++        if (prescricao == null) {
++            throw new IllegalArgumentException("Informe a prescrição");
++        }
++        return expressao.interpretar(prescricao.getTextoPadronizado());
+     }
+ }
+diff --git a/tests/br/edu/clinica/PrescricaoInterpreterTest.java b/tests/br/edu/clinica/PrescricaoInterpreterTest.java
+new file mode 100644
+index 0000000..e807c54
+--- /dev/null
++++ b/tests/br/edu/clinica/PrescricaoInterpreterTest.java
+@@ -0,0 +1,42 @@
++package br.edu.clinica;
++
++import br.edu.clinica.model.Prescricao;
++import br.edu.clinica.model.PrescricaoInterpretada;
++import br.edu.clinica.service.PrescricaoService;
++
++public class PrescricaoInterpreterTest {
++    public static void main(String[] args) {
++        var service = new PrescricaoService();
++
++        igual(new PrescricaoInterpretada(1, 8, 5),
++                service.interpretar(new Prescricao("1cp 8/8h por 5d")));
++        igual(new PrescricaoInterpretada(2, 12, 10),
++                service.interpretar(new Prescricao("  2cp\t12/12h  por  10d  ")));
++        rejeita(() -> service.interpretar(new Prescricao("1cp 8/8h 5d")));
++        rejeita(() -> service.interpretar(new Prescricao("1cp 8/8h durante 5d")));
++        rejeita(() -> service.interpretar(new Prescricao("1cp 8/8h por 5d extra")));
++        rejeita(() -> service.interpretar(new Prescricao("umcp 8/8h por 5d")));
++        rejeita(() -> service.interpretar(new Prescricao("1cp manhã por 5d")));
++        rejeita(() -> service.interpretar(new Prescricao("1cp 8/8h por cinco")));
++        rejeita(() -> service.interpretar(new Prescricao("  ")));
++        rejeita(() -> service.interpretar(new Prescricao(null)));
++        rejeita(() -> service.interpretar(null));
++
++        System.out.println("11 testes de integração do Interpreter aprovados");
++    }
++
++    private static void igual(PrescricaoInterpretada esperado, PrescricaoInterpretada atual) {
++        if (!esperado.equals(atual)) {
++            throw new AssertionError("Resultado esperado: " + esperado + ". Obtido: " + atual);
++        }
++    }
++
++    private static void rejeita(Runnable acao) {
++        try {
++            acao.run();
++        } catch (IllegalArgumentException esperado) {
++            return;
++        }
++        throw new AssertionError("Prescrição inválida deveria ser rejeitada");
++    }
++}
