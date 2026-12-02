@@ -1,6 +1,6 @@
 # AV3 Padrões Comportamentais no MediClinic
 
-Implementação dos padrões Memento, Template Method e Chain of Responsibility
+Implementação dos padrões Memento, Template Method, Interpreter e Chain of Responsibility
 no exemplo acadêmico MediClinic. O Memento salva e restaura versões do texto de
 um prontuário, o Template Method padroniza a geração de relatórios e o Chain
 of Responsibility encaminha solicitações fictícias entre setores; todos são
@@ -12,7 +12,7 @@ mantidos em memória.
 | ------------ | ----------------------- | ------------------------- |
 | João Mota    | Memento                 | Implementado e testado    |
 | Júlio César  | Template Method         | Implementado e testado    |
-| João Paulo   |  Interpreter              | Implementado e testando      |
+| João Paulo e Kevin Lucas | Interpreter | Implementação compartilhada |
 | João Castelo | Chain of Responsibility | Implementado e testado    |
 
 Grupo 10 — entrega em 02/12/2026. Os demais
@@ -96,7 +96,7 @@ Leia os relatórios individuais: [João Mota — Memento](docs/relatorio-joao-mo
 [Júlio César — Template Method](docs/relatorio-julio-template-method.md) e
 [João Castelo — Chain of Responsibility](docs/relatorio-joao-castelo.md),
 além das [evidências de validação](docs/validacao.md). Ainda estão pendentes:
-o padrão de João Paulo e seu relatório, e a análise do Chain of
+os relatórios individuais do Interpreter, e a análise do Chain of
 Responsibility na seção correspondente do relatório do João Mota.
 
 ## Limitações e entrega
@@ -105,8 +105,7 @@ Sem refazer, persistência, limite de versões ou sincronização entre threads.
 O uso previsto é uma única sessão de console com dados fictícios. Não é um
 sistema de prontuário para produção; consulte [SECURITY.md](SECURITY.md).
 
-Para concluir a entrega coletiva, faltam o padrão de João Paulo, o relatório
-desse integrante e a análise do Chain of Responsibility na seção
+Para concluir a entrega coletiva, faltam os relatórios individuais do Interpreter e a análise do Chain of Responsibility na seção
 correspondente do relatório do João Mota. O acesso ao
 repositório privado deve ser concedido aos colegas e ao professor quando necessário.
 Nenhum commit de autoria dos alunos foi fabricado.
@@ -140,3 +139,18 @@ Os 14 cenários e a demonstração foram executados novamente em 01/12/2026 ante
 da conclusão do relatório, com os mesmos resultados e os arquivos dos colegas preservados.
 Ver [relatório individual](docs/relatorio-julio-template-method.md) e
 [transcrição da validação](docs/evidencias-julio-template-method.log).
+
+## Interpreter — prescrições fictícias (Kevin Lucas e João Paulo)
+
+Kevin Lucas: `ExpressaoQuantidade`, `ExpressaoIntervalo`, `ExpressaoDuracao` e seus testes unitários. João Paulo: composição `ExpressaoPrescricao`, modelo `PrescricaoInterpretada`, integração com serviço/controlador e testes de integração, conforme o patch em `docs/interpreter/`.
+
+A gramática aceita inteiros positivos sem zeros à esquerda, intervalo com números iguais (`N/Nh`) e a palavra `por`. Exemplo: `1cp 8/8h por 5d` resulta em quantidade 1, intervalo 8 horas e duração 5 dias. Entradas inválidas lançam `IllegalArgumentException`. Uso exclusivamente acadêmico, sem validação clínica.
+
+O modo Test do script executa os 15 cenários unitários e os 11 de integração, além das suítes existentes. O modo Run demonstra o resultado no console. Em Linux/macOS, após a compilação indicada acima:
+
+```sh
+java -cp out br.edu.clinica.ExpressaoQuantidadeTest
+java -cp out br.edu.clinica.ExpressaoIntervaloTest
+java -cp out br.edu.clinica.ExpressaoDuracaoTest
+java -cp out br.edu.clinica.PrescricaoInterpreterTest
+```

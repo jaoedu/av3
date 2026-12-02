@@ -8,10 +8,12 @@ public class PrescricaoController {
     private final ConsoleView view = new ConsoleView();
     private final PrescricaoService prescricaoService = new PrescricaoService();
 
-    public void interpretarPrescricao(){
+    public void interpretarPrescricao() {
         view.titulo("Interpreter — Prescrição");
-        var p = new Prescricao("1cp 8/8h por 5d");
-        prescricaoService.interpretar(p);
+        var prescricao = new Prescricao("1cp 8/8h por 5d");
+        var resultado = prescricaoService.interpretar(prescricao);
+        view.info("Comprimidos = %d, intervalo (horas) = %d, duração (dias) = %d".formatted(
+                resultado.quantidadeComprimidos(), resultado.intervaloHoras(), resultado.duracaoDias()));
         view.linha();
     }
 }
